@@ -1,0 +1,31 @@
+$ losetup -a
+/dev/loop0: [65024]:1237062 (/tmp/lab/home/disk.img)
+
+$ mkdir -p mnt_demo
+
+$ mount /dev/loop0 mnt_demo
+
+$ df -h mnt_demo
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0       43M   24K   40M   1% /tmp/lab/home/mnt_demo
+
+$ findmnt mnt_demo
+TARGET                 SOURCE     FSTYPE OPTIONS
+/tmp/lab/home/mnt_demo /dev/loop0 ext4   rw,relatime
+
+$ findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS mnt_demo
+TARGET                 SOURCE     FSTYPE OPTIONS
+/tmp/lab/home/mnt_demo /dev/loop0 ext4   rw,relatime
+
+$ umount mnt_demo
+
+$ findmnt mnt_demo || echo 'not mounted any more'
+not mounted any more
+
+$ losetup -d /dev/loop0
+
+$ losetup -a; echo '(no loop devices left)'
+(no loop devices left)
+
+$ rmdir mnt_demo
+

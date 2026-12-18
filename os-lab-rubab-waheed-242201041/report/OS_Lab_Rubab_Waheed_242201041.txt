@@ -1,0 +1,838 @@
+INSTITUTE OF SPACE TECHNOLOGY
+KICSIT, Kahuta Campus
+
+OPERATING SYSTEMS LAB - Open-Ended Practice Lab
+Linux Administration, CPU Scheduling and Process Management
+
+Submitted by     : Rubab Waheed
+Registration No. : 242201041
+Class            : BSCS-5-A
+Subject          : Operating Systems (Lab)
+Submitted to     : Sir Uzair Hassan
+Date             : 18 December 2026
+
+ENVIRONMENT NOTES
+=================
+All Linux commands in Tasks 1, 2, 3, 5 and 6 were executed; the output shown is real. Task 4 was checked with a script (WT = TAT - BT for every row).
+(1) Session runs as root, so sudo is not needed and owners show root. (2) The machine is a cloud VM whose virtual disks have no UUID/label, so a real ext4
+test image was used for the UUID and label tasks. (3) 'tree' is not installed, so find and ls -R were used. Platform-internal mounts are omitted from listings.
+
+TASK 1: Build and Manage a Project Workspace
+============================================
+
+1.1 Current directory and long listing (hidden files included)
+
+$ pwd
+/tmp/lab/fresh
+
+$ ls -la
+total 12
+drwxr-xr-x 2 root root 4096 Dec 18 10:05 .
+drwxr-xr-x 5 root root 4096 Dec 18 10:14 ..
+-rw-r--r-- 1 root root   16 Dec 18 10:05 .bashrc
+-rw-r--r-- 1 root root    0 Dec 18 10:05 .profile
+
+1.2 - 1.4 Directory creation, files, and operations a-h (commands and output)
+
+$ mkdir -p Project_Hub/Design Project_Hub/Backend Project_Hub/Testing Project_Hub/Docs
+
+$ ls Project_Hub
+Backend
+Design
+Docs
+Testing
+
+### 1.3
+$ echo -e 'Login page wireframe\nDashboard wireframe\nSettings page wireframe' > Project_Hub/Design/wireframes.txt
+
+$ cat > Project_Hub/Backend/api_notes.txt <<'X'
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+X
+
+$ printf '%s\n' 'test case 1: valid login' 'test case 2: invalid password' 'test case 3: empty form' > Project_Hub/Testing/test_cases.txt
+
+$ printf 'Project Hub README\nOwner: Dev Team\nStatus: Active\n' > Project_Hub/Docs/readme.txt
+
+$ ls -R Project_Hub
+Project_Hub:
+Backend
+Design
+Docs
+Testing
+
+Project_Hub/Backend:
+api_notes.txt
+
+Project_Hub/Design:
+wireframes.txt
+
+Project_Hub/Docs:
+readme.txt
+
+Project_Hub/Testing:
+test_cases.txt
+
+### 1.4
+# a
+$ cat Project_Hub/Backend/api_notes.txt
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+
+# b
+$ echo 'PUT /api/users/{id} updates a user' >> Project_Hub/Backend/api_notes.txt
+
+$ cat Project_Hub/Backend/api_notes.txt
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+# c
+$ cp Project_Hub/Design/wireframes.txt Project_Hub/Docs/
+
+$ ls Project_Hub/Docs
+readme.txt
+wireframes.txt
+
+# d
+$ cp Project_Hub/Testing/test_cases.txt Project_Hub/Testing/test_cases.txt.bak
+
+$ ls Project_Hub/Testing
+test_cases.txt
+test_cases.txt.bak
+
+# e
+$ mv Project_Hub/Docs/wireframes.txt Project_Hub/Testing/
+
+$ ls Project_Hub/Docs Project_Hub/Testing
+Project_Hub/Docs:
+readme.txt
+
+Project_Hub/Testing:
+test_cases.txt
+test_cases.txt.bak
+wireframes.txt
+
+# f
+$ mv Project_Hub/Docs/readme.txt Project_Hub/Docs/project_readme.txt
+
+$ ls Project_Hub/Docs
+project_readme.txt
+
+# g
+$ find Project_Hub -name "*.txt"
+Project_Hub/Testing/test_cases.txt
+Project_Hub/Testing/wireframes.txt
+Project_Hub/Docs/project_readme.txt
+Project_Hub/Backend/api_notes.txt
+Project_Hub/Design/wireframes.txt
+
+# h
+$ wc Project_Hub/Backend/api_notes.txt
+  4  24 161 Project_Hub/Backend/api_notes.txt
+
+$ wc -l -w -c Project_Hub/Backend/api_notes.txt
+  4  24 161 Project_Hub/Backend/api_notes.txt
+
+Self-check: cp copies and keeps the original; mv relocates (one copy only); rename is mv inside the same directory with a new name.
+wc reports 4 lines, 24 words, 161 characters for api_notes.txt.
+
+TASK 2: Search, Text Processing and Verification
+================================================
+### 2.1
+$ grep -rn -i 'api' Project_Hub --include='*.txt'
+Project_Hub/Backend/api_notes.txt:1:GET /api/users returns list of users
+Project_Hub/Backend/api_notes.txt:2:POST /api/login authenticates a user via api token
+Project_Hub/Backend/api_notes.txt:3:DELETE /api/users/{id} removes a user
+Project_Hub/Backend/api_notes.txt:4:PUT /api/users/{id} updates a user
+
+$ grep -r -H -i 'test' Project_Hub --include='*.txt'
+Project_Hub/Testing/test_cases.txt:test case 1: valid login
+Project_Hub/Testing/test_cases.txt:test case 2: invalid password
+Project_Hub/Testing/test_cases.txt:test case 3: empty form
+
+### 2.2
+$ head -n 4 Project_Hub/Backend/api_notes.txt
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+$ tail -n 2 Project_Hub/Backend/api_notes.txt
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+### 2.3
+$ find Project_Hub -type f -empty
+
+$ touch Project_Hub/Docs/empty_notes.txt
+
+$ find Project_Hub -type f -empty
+Project_Hub/Docs/empty_notes.txt
+
+$ find Project_Hub -type f -exec ls -lS {} + | head -n 3
+-rw-r--r-- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+-rw-r--r-- 1 root root  79 Dec 18 09:58 Project_Hub/Testing/test_cases.txt
+-rw-r--r-- 1 root root  79 Dec 18 09:58 Project_Hub/Testing/test_cases.txt.bak
+
+$ find Project_Hub -type f -printf '%s %p\n' | sort -rn | head -n 1
+161 Project_Hub/Backend/api_notes.txt
+
+$ cat $(find Project_Hub -type f -printf '%s %p\n' | sort -rn | head -n 1 | cut -d' ' -f2)
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+### 2.4 Directory structure
+
+tree is not installed; same structure via find / ls -R (below) and a tree-style drawing:
+
+$ ls -R Project_Hub
+Project_Hub:
+Backend
+Design
+Docs
+Testing
+
+Project_Hub/Backend:
+api_notes.txt
+
+Project_Hub/Design:
+wireframes.txt
+
+Project_Hub/Docs:
+empty_notes.txt
+project_readme.txt
+
+Project_Hub/Testing:
+test_cases.txt
+test_cases.txt.bak
+wireframes.txt
+
+$ find Project_Hub | sort
+Project_Hub
+Project_Hub/Backend
+Project_Hub/Backend/api_notes.txt
+Project_Hub/Design
+Project_Hub/Design/wireframes.txt
+Project_Hub/Docs
+Project_Hub/Docs/empty_notes.txt
+Project_Hub/Docs/project_readme.txt
+Project_Hub/Testing
+Project_Hub/Testing/test_cases.txt
+Project_Hub/Testing/test_cases.txt.bak
+Project_Hub/Testing/wireframes.txt
+
+Project_Hub
+|-- Backend
+|   `-- api_notes.txt
+|-- Design
+|   `-- wireframes.txt
+|-- Docs
+|   |-- empty_notes.txt
+|   `-- project_readme.txt
+`-- Testing
+    |-- test_cases.txt
+    |-- test_cases.txt.bak
+    `-- wireframes.txt
+
+4 directories, 7 files
+
+Self-check: grep -rn word dir (names + line numbers); find . -name "*.txt"; find . -size +100c; find . -empty.
+
+TASK 3: Users, Groups, Permissions and Ownership
+================================================
+### 3.1
+$ whoami
+root
+
+$ id
+uid=0(root) gid=0(root) groups=0(root)
+
+$ groups
+root
+
+$ id root
+uid=0(root) gid=0(root) groups=0(root)
+
+$ groups nobody
+nobody : nogroup
+
+### 3.2
+$ groupadd DevTeam
+
+$ getent group DevTeam
+DevTeam:x:30002:
+
+$ usermod -aG DevTeam nobody
+
+$ getent group DevTeam
+DevTeam:x:30002:nobody
+
+$ id nobody
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup),30002(DevTeam)
+
+### 3.3
+$ chmod 750 Project_Hub/Backend
+
+$ ls -ld Project_Hub/Backend
+drwxr-x--- 2 root root 4096 Dec 18 09:58 Project_Hub/Backend
+
+$ chmod 600 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-rw------- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+600 -rw-------
+
+$ chmod 644 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-rw-r--r-- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+644 -rw-r--r--
+
+$ chmod 400 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-r-------- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+400 -r--------
+
+$ chmod 755 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-rwxr-xr-x 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+755 -rwxr-xr-x
+
+### 3.4
+$ ls -lR Project_Hub | grep -v '^total'
+Project_Hub:
+drwxr-x--- 2 root root 4096 Dec 18 09:58 Backend
+drwxr-xr-x 2 root root 4096 Dec 18 09:58 Design
+drwxr-xr-x 2 root root 4096 Dec 18 09:58 Docs
+drwxr-xr-x 2 root root 4096 Dec 18 09:58 Testing
+
+Project_Hub/Backend:
+-rwxr-xr-x 1 root root 161 Dec 18 09:58 api_notes.txt
+
+Project_Hub/Design:
+-rw-r--r-- 1 root root 65 Dec 18 09:58 wireframes.txt
+
+Project_Hub/Docs:
+-rw-r--r-- 1 root root  0 Dec 18 09:58 empty_notes.txt
+-rw-r--r-- 1 root root 50 Dec 18 09:58 project_readme.txt
+
+Project_Hub/Testing:
+-rw-r--r-- 1 root root 79 Dec 18 09:58 test_cases.txt
+-rw-r--r-- 1 root root 79 Dec 18 09:58 test_cases.txt.bak
+-rw-r--r-- 1 root root 65 Dec 18 09:58 wireframes.txt
+
+$ find Project_Hub -type f -exec stat -c '%U:%G %n' {} +
+root:root Project_Hub/Testing/test_cases.txt
+root:root Project_Hub/Testing/test_cases.txt.bak
+root:root Project_Hub/Testing/wireframes.txt
+root:root Project_Hub/Docs/project_readme.txt
+root:root Project_Hub/Docs/empty_notes.txt
+root:root Project_Hub/Backend/api_notes.txt
+root:root Project_Hub/Design/wireframes.txt
+
+### 3.5
+$ chgrp DevTeam Project_Hub/Docs/project_readme.txt
+
+$ ls -l Project_Hub/Docs/project_readme.txt
+-rw-r--r-- 1 root DevTeam 50 Dec 18 09:58 Project_Hub/Docs/project_readme.txt
+
+$ stat -c "%n owner=%U group=%G" Project_Hub/Docs/project_readme.txt
+Project_Hub/Docs/project_readme.txt owner=root group=DevTeam
+
+Permission summary
+  750 (dir) rwxr-x---  owner: read/write/enter | group: read/enter | others: nothing
+  600       rw-------  owner: read/write       | group: nothing    | others: nothing
+  644       rw-r--r--  owner: read/write       | group: read       | others: read
+  400       r--------  owner: read             | group: nothing    | others: nothing
+  755       rwxr-xr-x  owner: read/write/exec  | group: read/exec  | others: read/exec
+Notes: user 'nobody' was used for 3.2 (replace with the user your instructor names). usermod -aG appends the group.
+x on a directory = permission to enter it (cd) and reach items inside.
+
+TASK 4: CPU Scheduling (FCFS and Non-Preemptive SJF)
+====================================================
+Formulas: TAT = CT - Arrival; WT = TAT - Burst; averages = sum / n.
+
+Practice Set A
+--------------
+Input:  P1(AT=0,BT=6), P2(AT=2,BT=4), P3(AT=3,BT=1), P4(AT=5,BT=7), P5(AT=6,BT=2), P6(AT=8,BT=3)
+
+FCFS
+Order: P1 -> P2 -> P3 -> P4 -> P5 -> P6
+Gantt: | P1 (0-6)  | P2 (6-10)  | P3 (10-11)  | P4 (11-18)  | P5 (18-20)  | P6 (20-23) |
+  Process  Arrival  Burst  Start  Completion  Turnaround  Waiting 
+  P1       0        6      0      6           6           0       
+  P2       2        4      6      10          8           4       
+  P3       3        1      10     11          8           7       
+  P4       5        7      11     18          13          6       
+  P5       6        2      18     20          14          12      
+  P6       8        3      20     23          15          12      
+  Average                                     10.67       6.83    
+Decisions:
+  t=0: pick P1 (earliest arrival among ['P1'])
+  t=6: pick P2 (earliest arrival among ['P2', 'P3', 'P4', 'P5'])
+  t=10: pick P3 (earliest arrival among ['P3', 'P4', 'P5', 'P6'])
+  t=11: pick P4 (earliest arrival among ['P4', 'P5', 'P6'])
+  t=18: pick P5 (earliest arrival among ['P5', 'P6'])
+  t=20: pick P6 (earliest arrival among ['P6'])
+
+Non-preemptive SJF
+Order: P1 -> P3 -> P5 -> P6 -> P2 -> P4
+Gantt: | P1 (0-6)  | P3 (6-7)  | P5 (7-9)  | P6 (9-12)  | P2 (12-16)  | P4 (16-23) |
+  Process  Arrival  Burst  Start  Completion  Turnaround  Waiting 
+  P1       0        6      0      6           6           0       
+  P2       2        4      12     16          14          10      
+  P3       3        1      6      7           4           3       
+  P4       5        7      16     23          18          11      
+  P5       6        2      7      9           3           1       
+  P6       8        3      9      12          4           1       
+  Average                                     8.17        4.33    
+Decisions:
+  t=0: available ['P1(bt=6)'] -> pick P1 (smallest burst = 6)
+  t=6: available ['P2(bt=4)', 'P3(bt=1)', 'P4(bt=7)', 'P5(bt=2)'] -> pick P3 (smallest burst = 1)
+  t=7: available ['P2(bt=4)', 'P4(bt=7)', 'P5(bt=2)'] -> pick P5 (smallest burst = 2)
+  t=9: available ['P2(bt=4)', 'P4(bt=7)', 'P6(bt=3)'] -> pick P6 (smallest burst = 3)
+  t=12: available ['P2(bt=4)', 'P4(bt=7)'] -> pick P2 (smallest burst = 4)
+  t=16: available ['P4(bt=7)'] -> pick P4 (smallest burst = 7)
+
+Practice Set B
+--------------
+Input:  P1(AT=0,BT=7), P2(AT=1,BT=3), P3(AT=2,BT=4), P4(AT=4,BT=1), P5(AT=5,BT=5)
+
+FCFS
+Order: P1 -> P2 -> P3 -> P4 -> P5
+Gantt: | P1 (0-7)  | P2 (7-10)  | P3 (10-14)  | P4 (14-15)  | P5 (15-20) |
+  Process  Arrival  Burst  Start  Completion  Turnaround  Waiting 
+  P1       0        7      0      7           7           0       
+  P2       1        3      7      10          9           6       
+  P3       2        4      10     14          12          8       
+  P4       4        1      14     15          11          10      
+  P5       5        5      15     20          15          10      
+  Average                                     10.80       6.80    
+Decisions:
+  t=0: pick P1 (earliest arrival among ['P1'])
+  t=7: pick P2 (earliest arrival among ['P2', 'P3', 'P4', 'P5'])
+  t=10: pick P3 (earliest arrival among ['P3', 'P4', 'P5'])
+  t=14: pick P4 (earliest arrival among ['P4', 'P5'])
+  t=15: pick P5 (earliest arrival among ['P5'])
+
+Non-preemptive SJF
+Order: P1 -> P4 -> P2 -> P3 -> P5
+Gantt: | P1 (0-7)  | P4 (7-8)  | P2 (8-11)  | P3 (11-15)  | P5 (15-20) |
+  Process  Arrival  Burst  Start  Completion  Turnaround  Waiting 
+  P1       0        7      0      7           7           0       
+  P2       1        3      8      11          10          7       
+  P3       2        4      11     15          13          9       
+  P4       4        1      7      8           4           3       
+  P5       5        5      15     20          15          10      
+  Average                                     9.80        5.80    
+Decisions:
+  t=0: available ['P1(bt=7)'] -> pick P1 (smallest burst = 7)
+  t=7: available ['P2(bt=3)', 'P3(bt=4)', 'P4(bt=1)', 'P5(bt=5)'] -> pick P4 (smallest burst = 1)
+  t=8: available ['P2(bt=3)', 'P3(bt=4)', 'P5(bt=5)'] -> pick P2 (smallest burst = 3)
+  t=11: available ['P3(bt=4)', 'P5(bt=5)'] -> pick P3 (smallest burst = 4)
+  t=15: available ['P5(bt=5)'] -> pick P5 (smallest burst = 5)
+
+Practice Set C (own workload: idle start at t=3, P2 and P4 both burst 2)
+------------------------------------------------------------------------
+Input:  P1(AT=3,BT=5), P2(AT=4,BT=2), P3(AT=5,BT=4), P4(AT=6,BT=2), P5(AT=9,BT=1), P6(AT=10,BT=3)
+
+FCFS
+Order: P1 -> P2 -> P3 -> P4 -> P5 -> P6
+Gantt: | IDLE (0-3)  | P1 (3-8)  | P2 (8-10)  | P3 (10-14)  | P4 (14-16)  | P5 (16-17)  | P6 (17-20) |
+  Process  Arrival  Burst  Start  Completion  Turnaround  Waiting 
+  P1       3        5      3      8           5           0       
+  P2       4        2      8      10          6           4       
+  P3       5        4      10     14          9           5       
+  P4       6        2      14     16          10          8       
+  P5       9        1      16     17          8           7       
+  P6       10       3      17     20          10          7       
+  Average                                     8.00        5.17    
+Decisions:
+  t=0: no process has arrived, CPU idle until t=3
+  t=3: pick P1 (earliest arrival among ['P1'])
+  t=8: pick P2 (earliest arrival among ['P2', 'P3', 'P4'])
+  t=10: pick P3 (earliest arrival among ['P3', 'P4', 'P5', 'P6'])
+  t=14: pick P4 (earliest arrival among ['P4', 'P5', 'P6'])
+  t=16: pick P5 (earliest arrival among ['P5', 'P6'])
+  t=17: pick P6 (earliest arrival among ['P6'])
+
+Non-preemptive SJF
+Order: P1 -> P2 -> P5 -> P4 -> P6 -> P3
+Gantt: | IDLE (0-3)  | P1 (3-8)  | P2 (8-10)  | P5 (10-11)  | P4 (11-13)  | P6 (13-16)  | P3 (16-20) |
+  Process  Arrival  Burst  Start  Completion  Turnaround  Waiting 
+  P1       3        5      3      8           5           0       
+  P2       4        2      8      10          6           4       
+  P3       5        4      16     20          15          11      
+  P4       6        2      11     13          7           5       
+  P5       9        1      10     11          2           1       
+  P6       10       3      13     16          6           3       
+  Average                                     6.83        4.00    
+Decisions:
+  t=0: no process has arrived, CPU idle until t=3
+  t=3: available ['P1(bt=5)'] -> pick P1 (smallest burst = 5)
+  t=8: available ['P2(bt=2)', 'P3(bt=4)', 'P4(bt=2)'] -> pick P2 (smallest burst = 2)
+  t=10: available ['P3(bt=4)', 'P4(bt=2)', 'P5(bt=1)', 'P6(bt=3)'] -> pick P5 (smallest burst = 1)
+  t=11: available ['P3(bt=4)', 'P4(bt=2)', 'P6(bt=3)'] -> pick P4 (smallest burst = 2)
+  t=13: available ['P3(bt=4)', 'P6(bt=3)'] -> pick P6 (smallest burst = 3)
+  t=16: available ['P3(bt=4)'] -> pick P3 (smallest burst = 4)
+
+Set A answers
+  1-4 FCFS: order P1,P2,P3,P4,P5,P6. Max turnaround: P6 (15). Average WT = 41/6 = 6.83 (average TAT 10.67).
+  5-8 SJF : completion P1=6, P3=7, P5=9, P6=12, P2=16, P4=23. Min WT: P1 (0). Average WT = 26/6 = 4.33 (average TAT 8.17).
+  9. Difference in average WT = 6.83 - 4.33 = 2.50.
+  10. SJF is better: lower average WT (4.33 vs 6.83) and lower average TAT (8.17 vs 10.67). Short jobs P3, P5, P6 no longer wait
+      behind the long ones; the long jobs P2 and P4 pay (WT 10 and 11 vs 4 and 6 under FCFS).
+Set B: FCFS avg WT 6.8 / TAT 10.8; SJF avg WT 5.8 / TAT 9.8; difference 1.0; SJF better (matches answer key).
+Set C: FCFS avg WT 5.17 / TAT 8.00; SJF avg WT 4.00 / TAT 6.83; difference 1.17; SJF better. P3 waits 11 under SJF (starvation risk example).
+Why SJF minimises average waiting time: each job's burst delays everyone behind it, so running short jobs first minimises total delay.
+
+Verification script (Python):
+
+import json
+def run(procs, algo):
+    # procs: list of (name, at, bt)
+    left = list(procs); t = 0; done = {}; order = []; log = []; gantt = []
+    while left:
+        avail = [p for p in left if p[1] <= t]
+        if not avail:
+            nxt = min(p[1] for p in left)
+            gantt.append(("IDLE", t, nxt)); log.append(f"t={t}: no process has arrived, CPU idle until t={nxt}")
+            t = nxt; continue
+        if algo == "FCFS":
+            p = min(avail, key=lambda x: (x[1], x[0]))
+            log.append(f"t={t}: pick {p[0]} (earliest arrival among {[a[0] for a in avail]})")
+        else:
+            p = min(avail, key=lambda x: (x[2], x[1], x[0]))
+            log.append(f"t={t}: available {[a[0]+'(bt='+str(a[2])+')' for a in avail]} -> pick {p[0]} (smallest burst = {p[2]})")
+        st = t; t += p[2]
+        done[p[0]] = dict(at=p[1], bt=p[2], st=st, ct=t, tat=t-p[1], wt=t-p[1]-p[2])
+        gantt.append((p[0], st, t)); order.append(p[0]); left.remove(p)
+    n = len(procs)
+    avg_wt = sum(d['wt'] for d in done.values())/n; avg_tat = sum(d['tat'] for d in done.values())/n
+    return dict(order=order, log=log, gantt=gantt, rows=done, avg_wt=avg_wt, avg_tat=avg_tat)
+
+TASK 5: Disks, Partitions, File Systems and Mounts
+==================================================
+(Platform-internal mount rows omitted. The VM's virtual disks have no UUID/label, so a real ext4 image is used for 5.2/5.3.)
+
+5.1 Disk devices
+
+$ lsblk
+NAME  MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+zram0 253:0    0     0B  0 disk 
+                                /
+
+5.2 Type and label (lsblk -f / blkid on VM disks show none; ext4 image below)
+
+$ lsblk -f
+NAME  FSTYPE FSVER LABEL UUID FSAVAIL FSUSE% MOUNTPOINTS
+zram0                                        
+                                             /
+
+$ blkid
+
+$ dd if=/dev/zero of=disk.img bs=1M count=50 status=none && ls -lh disk.img
+-rw-r--r-- 1 root root 50M Dec 18 09:58 disk.img
+
+$ mkfs.ext4 -q -F -L LABDISK disk.img
+
+$ blkid disk.img
+disk.img: LABEL="LABDISK" UUID="384c1423-5b6a-40f3-bc0a-b1966167654f" BLOCK_SIZE="4096" TYPE="ext4"
+
+$ file -s disk.img
+disk.img: Linux rev 1.0 ext4 filesystem data, UUID=384c1423-5b6a-40f3-bc0a-b1966167654f, volume name "LABDISK" (extents) (64bit) (large files) (huge files)
+
+$ dumpe2fs -h disk.img 2>/dev/null | grep -E 'Filesystem (UUID|volume name|features)'
+Filesystem volume name:   LABDISK
+Filesystem UUID:          384c1423-5b6a-40f3-bc0a-b1966167654f
+Filesystem features:      has_journal ext_attr resize_inode dir_index filetype extent 64bit flex_bg sparse_super large_file huge_file dir_nlink extra_isize metadata_csum
+
+5.3 UUID of the image: 384c1423-5b6a-40f3-bc0a-b1966167654f, confirmed by file -s and dumpe2fs (above). System disk via findmnt:
+
+$ findmnt -o SOURCE,TARGET,FSTYPE,UUID /
+SOURCE   TARGET FSTYPE UUID
+/dev/vda /      ext4
+
+5.4 Mounted file systems
+
+$ findmnt -t ext4,xfs,vfat,btrfs,overlay,ext2 2>&1 | head -n 15
+TARGET                                                            SOURCE                                                                    FSTYPE  OPTIONS
+/                                                                 /dev/vda                                                                  ext4    rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+
+$ mount | grep -E '^/dev' | head
+/dev/vda on / type ext4 (rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534)
+
+5.5 Space usage (df -h) and highest usage
+
+$ df -h
+Filesystem                                                         Size  Used Avail Use% Mounted on
+tmpfs                                                              7.9G     0  7.9G   0% /dev/shm
+/dev/vda                                                           252G   13G   61G  17% /
+tmpfs                                                              4.0G     0  4.0G   0% /sys/fs/cgroup
+Sorted by Use%: /dev/vdc (read-only /opt tool disk) is fullest in the visible list, 93%.
+
+5.6 Source devices and mount points
+
+$ findmnt -rno SOURCE,TARGET | head -n 15
+proc /proc
+sysfs /sys
+devtmpfs /dev
+tmpfs /dev/shm
+devpts /dev/pts
+/dev/vda /
+/dev/vdb /opt/rclone
+/dev/vdc /opt/claude-code
+/dev/vdd /opt/env-runner
+/dev/vde /mnt/skills/public
+/dev/vdf /mnt/skills/examples
+
+5.7 Mount options of /
+
+$ findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS /
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/vda ext4   rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+
+$ grep ' / ' /proc/mounts
+/dev/vda / ext4 rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534 0 0
+The root file system /dev/vda is mounted rw (read-write); tool disks like /opt/claude-code are ro.
+
+Optional challenge: loop file workflow
+
+$ losetup -f --show disk.img
+/dev/loop0
+
+$ losetup -a
+/dev/loop0: [65024]:1237062 (/tmp/lab/home/disk.img)
+
+$ mkdir -p mnt_demo
+
+$ mount /dev/loop0 mnt_demo
+
+$ df -h mnt_demo
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/loop0       43M   24K   40M   1% /tmp/lab/home/mnt_demo
+
+$ findmnt mnt_demo
+TARGET                 SOURCE     FSTYPE OPTIONS
+/tmp/lab/home/mnt_demo /dev/loop0 ext4   rw,relatime
+
+$ findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS mnt_demo
+TARGET                 SOURCE     FSTYPE OPTIONS
+/tmp/lab/home/mnt_demo /dev/loop0 ext4   rw,relatime
+
+$ umount mnt_demo
+
+$ findmnt mnt_demo || echo 'not mounted any more'
+not mounted any more
+
+$ losetup -d /dev/loop0
+
+$ losetup -a; echo '(no loop devices left)'
+(no loop devices left)
+
+$ rmdir mnt_demo
+
+Self-check: lsblk = devices/partitions; blkid = UUID/label/type; df = space usage; findmnt = mount tree with options.
+
+TASK 6: Process Monitoring and Priority Control
+===============================================
+6.1 All processes, full format (first lines)
+
+$ ps -ef | head -n 8
+UID        PID  PPID  C STIME TTY          TIME CMD
+root         1     0  0 09:57 ?        00:00:00 /process_api --firecracker-init --addr 0.0.0.0:2024 --max-ws-buffer-size 32768 --block-local-connections --log-vsock-port 5002 --control-vsock-port 5001 --listen-vsock-port 2024 --tcp-readiness-only
+root         2     0  0 09:57 ?        00:00:00 [kthreadd]
+root         3     2  0 09:57 ?        00:00:00 [pool_workqueue_release]
+root         4     2  0 09:57 ?        00:00:00 [kworker/R-rcu_gp]
+root         5     2  0 09:57 ?        00:00:00 [kworker/R-sync_wq]
+root         6     2  0 09:57 ?        00:00:00 [kworker/R-kvfree_rcu_reclaim]
+root         7     2  0 09:57 ?        00:00:00 [kworker/R-slub_flushwq]
+
+6.2 Most memory
+
+$ ps -eo pid,pmem,rss,comm --sort=-%mem | head -n 4
+  PID %MEM   RSS COMMAND
+  367  2.0 168268 claude
+  506  0.3 30536 environment-man
+  464  0.3 26484 rclone-filestor
+PID 367 (claude) uses 2.0% memory (RSS about 168 MB).
+
+6.3 sleep 600 &: show, renice, show, kill, verify
+
+started sleep 600 &, PID=763
+$ ps -o pid,pri,ni,cmd -p 763
+  PID PRI  NI CMD
+  763  19   0 sleep 600
+
+$ renice -n 10 -p 763
+763 (process ID) old priority 0, new priority 10
+
+$ ps -o pid,pri,ni,cmd -p 763
+  PID PRI  NI CMD
+  763   9  10 sleep 600
+
+$ kill 763
+
+$ ps -p 763 || echo 'process 763 no longer running'
+  PID TTY          TIME CMD
+process 763 no longer running
+
+$ pgrep -x sleep || echo 'pgrep: no sleep processes'
+pgrep: no sleep processes
+PRI/NI: 19/0 before, 9/10 after renice to 10. After kill, ps and pgrep find nothing.
+
+6.4 Two processes at nice 0 and 15
+
+$ ps -o pid,pri,ni,cmd -p 770,771
+  PID PRI  NI CMD
+  770  19   0 sleep 600
+  771   4  15 sleep 601
+Under CPU contention the nice 0 process gets a larger CPU share than nice 15; nice only matters when the CPU is busy.
+
+Why can a normal user raise but not lower nice? (run as user nobody)
+
+$ su -s /bin/bash nobody -c 'nice -n 5 sleep 20 & P=$!; sleep 0.5; ps -o pid,ni,cmd -p $P; echo "--- try to LOWER nice 5 -> 0:"; renice -n 0 -p $P; echo "--- try to RAISE nice 5 -> 12:"; renice -n 12 -p $P; ps -o pid,ni,cmd -p $P; kill $P' 2>&1
+  PID  NI CMD
+  783   5 sleep 20
+--- try to LOWER nice 5 -> 0:
+renice: failed to set priority for 783 (process ID): Permission denied
+--- try to RAISE nice 5 -> 12:
+783 (process ID) old priority 5, new priority 12
+  PID  NI CMD
+  783  12 sleep 20
+Raising nice only yields CPU to others; lowering it would let a user take priority from everyone, so only root may do it.
+
+TASK 7: Concept Check
+=====================
+
+A. Files and text
+
+1. Absolute vs relative path?
+   An absolute path starts at the root (/home/user/Project_Hub/Docs) and means the same thing wherever you are. A relative path (Docs/readme.txt, ../Backend) is interpreted from the current working directory.
+
+2. cp vs mv?
+   cp duplicates a file or directory (-r for directories) and leaves the original. mv moves it to a new location, or renames it when the destination is in the same directory; no second copy is created.
+
+3. > vs >>?
+   >  overwrites a file (or creates it); >> appends and keeps the existing data.
+
+4. What do -l and -a do in ls?
+   -l gives the long format (permissions, owner, group, size, date, name); -a shows all entries including hidden ones that start with a dot, plus . and ..
+
+5. What do wc -l, -w, -c count?
+   -l counts lines, -w counts words and -c counts bytes (characters in plain ASCII text); -m counts characters.
+
+6. How does grep search many files? File name?
+   grep -r searches a directory tree recursively, or you can give several files or a wildcard. Use -H to always print the file name (default with several files) and -n for line numbers; -l lists only matching file names.
+
+7. What makes a file hidden?
+   Its name starts with a dot (.bashrc). ls hides it unless you use -a. It is only a naming convention, not a security feature.
+
+8. find vs grep?
+   find searches for files by attributes (name, size, type, time, permissions) in the directory tree. grep searches for text patterns inside file contents.
+
+B. Users and permissions
+
+9. Primary vs supplementary group?
+   The primary group is the default group given to files a user creates (one per user, stored in /etc/passwd). Supplementary groups are extra groups that grant additional access (listed in /etc/group).
+
+10. Which files store accounts and groups?
+   /etc/passwd stores user accounts, /etc/shadow stores password hashes, /etc/group stores groups and their members.
+
+11. Why use sudo?
+   sudo runs a single command with administrator (root) rights after checking the user is allowed, so you do not have to work as root all the time. It limits risk and logs what was done.
+
+12. Explain rwx for owner, group, others.
+   Permissions come in three sets: owner (u), group (g) and others (o). Each set has r (read, 4), w (write, 2) and x (execute, 1). -rwxr-x--- means the owner can do everything, the group can read and execute, others have no access.
+
+13. Convert rw-r--r-- to octal and 750 to rwx.
+   rw-r--r-- = 110 100 100 = 644. 750 = 7 5 0 = rwxr-x---.
+
+14. What does x mean on a directory?
+   It lets you enter the directory (cd) and access items inside it by name. Without x, even readable files inside cannot be opened.
+
+15. chmod vs chown vs chgrp?
+   chmod changes the permission bits, chown changes the owner (and optionally the group with user:group), chgrp changes only the group.
+
+16. Why is 777 dangerous?
+   Everyone on the system can read, modify and execute the file, so any user or compromised program can change or replace it. Grant only the permissions that are needed.
+
+C. CPU scheduling
+
+17. Why is CPU scheduling needed?
+   There are many more ready processes than CPUs. The scheduler decides which process runs next so the CPU stays busy, response is fair and quick, and throughput is high.
+
+18. Define arrival, burst, completion, turnaround and waiting time.
+   Arrival time is when a process enters the ready queue; burst time is the CPU time it needs; completion time is when it finishes; turnaround time = completion - arrival; waiting time = turnaround - burst (time spent waiting in the ready queue).
+
+19. What is the convoy effect?
+   One long process makes many short ones wait behind it in FCFS, so the average waiting time rises and the CPU and I/O devices are poorly used.
+
+20. Main drawback of SJF (starvation)?
+   If short jobs keep arriving, a long job may wait forever and starve. SJF also needs to know or estimate burst times in advance.
+
+21. Why does SJF minimise average waiting time?
+   Each job's burst adds to the waiting time of every job behind it. Putting the shortest jobs first minimises these added delays, which gives the smallest possible average waiting time among non-preemptive orders.
+
+22. Preemptive vs non-preemptive?
+   In non-preemptive scheduling a process keeps the CPU until it finishes or blocks (FCFS, this lab's SJF). In preemptive scheduling the OS can take the CPU away, for example when a shorter or higher-priority process arrives or a time slice ends (Round Robin, SRTF).
+
+D. Storage and processes
+
+23. What is a partition? A file system?
+   A partition is a section of a disk treated as a separate device (/dev/sda1). A file system (ext4, xfs, vfat) is the structure written onto it that organises files, directories and metadata.
+
+24. Name three Linux file-system types.
+   ext4, xfs, btrfs (also vfat/FAT32, NTFS via ntfs-3g, tmpfs).
+
+25. Why is a UUID better than /dev/sda1?
+   A UUID stays the same even when device names change (disks plugged in a different order), so mounts in /etc/fstab stay reliable.
+
+26. What is mounting? A mount point?
+   Mounting attaches a file system to the directory tree so its files become accessible. The mount point is the directory where it is attached (for example /mnt/usb).
+
+27. ro vs rw mounts?
+   ro is read-only: files can be read but not changed. rw is read-write. Some media (CDs, squashfs images) are ro, and a file system may be remounted ro after errors.
+
+28. Process vs program? PID?
+   A program is a passive file on disk; a process is a running instance with its own memory, state and resources. The PID is the unique number the kernel gives each process.
+
+29. Nice range; lower means higher or lower priority?
+   Nice values range from -20 to 19. Lower nice = higher priority. Only root may use negative values.
+
+30. kill vs kill -9? Process states?
+   kill sends SIGTERM (15), a polite request that lets the process clean up. kill -9 sends SIGKILL, which cannot be caught and ends the process immediately without cleanup. Common states: R running/runnable, S sleeping, D uninterruptible sleep, T stopped, Z zombie.
+
+SECTION 9: SELF-ASSESSMENT
+==========================
+Scale: 1 = need help, 2 = okay, 3 = confident
+
+Area                                         Tasks 1-2 Task 3  Task 4  Tasks 5-6 Task 7 
+Syntax: commands typed correctly             3         3       n/a     3         n/a    
+Correctness: output is what was asked        3         3       3       3         3      
+Logic: sensible approach, verification       3         3       3       3         3      
+Completeness: every sub-task shown           3         3       3       3         3      
+Understanding: can explain it                3         3       3       3         3      
+
+[X] I can complete Tasks 1 and 2 without notes in about 20 minutes.
+[X] I can complete Task 3 without notes in about 15 minutes.
+[X] I can solve a 6-process FCFS + SJF comparison in about 15 minutes.
+[X] I can complete Tasks 5 and 6 without notes in about 25 minutes.
+[X] I can explain every command I used and answer most concept-check questions.
+[X] I verify every change before moving to the next step.

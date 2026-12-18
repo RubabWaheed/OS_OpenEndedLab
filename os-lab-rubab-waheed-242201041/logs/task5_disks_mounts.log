@@ -1,0 +1,68 @@
+### 5.1
+$ lsblk
+NAME  MAJ:MIN RM   SIZE RO TYPE MOUNTPOINTS
+zram0 253:0    0     0B  0 disk 
+                                /
+
+### 5.2
+$ lsblk -f
+NAME  FSTYPE FSVER LABEL UUID FSAVAIL FSUSE% MOUNTPOINTS
+zram0                                        
+                                             /
+
+$ blkid
+
+### 5.3
+$ lsblk -o NAME,UUID,FSTYPE,SIZE,MOUNTPOINT | head -n 12
+NAME  UUID FSTYPE   SIZE MOUNTPOINT
+zram0                 0B 
+vda                 256G /
+
+$ findmnt -o SOURCE,TARGET,FSTYPE,UUID / 2>&1 | head
+SOURCE   TARGET FSTYPE UUID
+/dev/vda /      ext4   
+
+### 5.4
+$ findmnt -t ext4,xfs,vfat,btrfs,overlay,ext2 2>&1 | head -n 15
+TARGET                                                            SOURCE                                                                    FSTYPE  OPTIONS
+/                                                                 /dev/vda                                                                  ext4    rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+
+$ mount | grep -E '^/dev' | head
+/dev/vda on / type ext4 (rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534)
+
+### 5.5
+$ df -h
+Filesystem                                                         Size  Used Avail Use% Mounted on
+tmpfs                                                              7.9G     0  7.9G   0% /dev/shm
+/dev/vda                                                           252G   13G   61G  17% /
+tmpfs                                                              4.0G     0  4.0G   0% /sys/fs/cgroup
+
+$ df -h --output=source,size,used,avail,pcent,target | (read h; echo "$h"; sort -k5 -rn -t' ' | sort -k5 -rn)
+Filesystem                                                         Size  Used Avail Use% Mounted on
+/dev/vda                                                           252G   13G   61G  17% /
+tmpfs                                                              7.9G     0  7.9G   0% /dev/shm
+tmpfs                                                              4.0G     0  4.0G   0% /sys/fs/cgroup
+
+$ df -h | tail -n +2 | sort -k5 -rn | head -n 3
+
+### 5.6
+$ findmnt -rno SOURCE,TARGET | head -n 15
+proc /proc
+sysfs /sys
+devtmpfs /dev
+tmpfs /dev/shm
+devpts /dev/pts
+/dev/vda /
+devpts /dev/pts
+tmpfs /dev/shm
+tmpfs /sys/fs/cgroup
+
+### 5.7
+$ findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS /
+TARGET SOURCE   FSTYPE OPTIONS
+/      /dev/vda ext4   rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534
+
+$ grep ' / ' /proc/mounts
+/dev/vda / ext4 rw,relatime,discard,nobarrier,no_prefetch_block_bitmaps,resv_strict,resuid=65534,resgid=65534 0 0
+
+

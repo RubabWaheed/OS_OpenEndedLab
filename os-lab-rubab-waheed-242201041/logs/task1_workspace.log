@@ -1,0 +1,115 @@
+### 1.1
+$ pwd
+/tmp/lab/home
+
+$ ls -la
+total 12
+drwxr-xr-x 2 root root 4096 Dec 18 09:58 .
+drwxr-xr-x 3 root root 4096 Dec 18 09:58 ..
+-rw-r--r-- 1 root root   16 Dec 18 09:58 .bashrc
+-rw-r--r-- 1 root root    0 Dec 18 09:58 .profile
+
+### 1.2
+$ mkdir -p Project_Hub/Design Project_Hub/Backend Project_Hub/Testing Project_Hub/Docs
+
+$ ls Project_Hub
+Backend
+Design
+Docs
+Testing
+
+### 1.3
+$ echo -e 'Login page wireframe\nDashboard wireframe\nSettings page wireframe' > Project_Hub/Design/wireframes.txt
+
+$ cat > Project_Hub/Backend/api_notes.txt <<'X'
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+X
+
+$ printf '%s\n' 'test case 1: valid login' 'test case 2: invalid password' 'test case 3: empty form' > Project_Hub/Testing/test_cases.txt
+
+$ printf 'Project Hub README\nOwner: Dev Team\nStatus: Active\n' > Project_Hub/Docs/readme.txt
+
+$ ls -R Project_Hub
+Project_Hub:
+Backend
+Design
+Docs
+Testing
+
+Project_Hub/Backend:
+api_notes.txt
+
+Project_Hub/Design:
+wireframes.txt
+
+Project_Hub/Docs:
+readme.txt
+
+Project_Hub/Testing:
+test_cases.txt
+
+### 1.4
+# a
+$ cat Project_Hub/Backend/api_notes.txt
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+
+# b
+$ echo 'PUT /api/users/{id} updates a user' >> Project_Hub/Backend/api_notes.txt
+
+$ cat Project_Hub/Backend/api_notes.txt
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+# c
+$ cp Project_Hub/Design/wireframes.txt Project_Hub/Docs/
+
+$ ls Project_Hub/Docs
+readme.txt
+wireframes.txt
+
+# d
+$ cp Project_Hub/Testing/test_cases.txt Project_Hub/Testing/test_cases.txt.bak
+
+$ ls Project_Hub/Testing
+test_cases.txt
+test_cases.txt.bak
+
+# e
+$ mv Project_Hub/Docs/wireframes.txt Project_Hub/Testing/
+
+$ ls Project_Hub/Docs Project_Hub/Testing
+Project_Hub/Docs:
+readme.txt
+
+Project_Hub/Testing:
+test_cases.txt
+test_cases.txt.bak
+wireframes.txt
+
+# f
+$ mv Project_Hub/Docs/readme.txt Project_Hub/Docs/project_readme.txt
+
+$ ls Project_Hub/Docs
+project_readme.txt
+
+# g
+$ find Project_Hub -name "*.txt"
+Project_Hub/Testing/test_cases.txt
+Project_Hub/Testing/wireframes.txt
+Project_Hub/Docs/project_readme.txt
+Project_Hub/Backend/api_notes.txt
+Project_Hub/Design/wireframes.txt
+
+# h
+$ wc Project_Hub/Backend/api_notes.txt
+  4  24 161 Project_Hub/Backend/api_notes.txt
+
+$ wc -l -w -c Project_Hub/Backend/api_notes.txt
+  4  24 161 Project_Hub/Backend/api_notes.txt
+

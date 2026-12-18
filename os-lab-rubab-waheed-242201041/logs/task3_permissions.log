@@ -1,0 +1,109 @@
+### 3.1
+$ whoami
+root
+
+$ id
+uid=0(root) gid=0(root) groups=0(root)
+
+$ groups
+root
+
+$ id root
+uid=0(root) gid=0(root) groups=0(root)
+
+$ groups nobody
+nobody : nogroup
+
+### 3.2
+$ groupadd DevTeam
+
+$ getent group DevTeam
+DevTeam:x:30002:
+
+$ usermod -aG DevTeam nobody
+
+$ getent group DevTeam
+DevTeam:x:30002:nobody
+
+$ id nobody
+uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup),30002(DevTeam)
+
+### 3.3
+$ chmod 750 Project_Hub/Backend
+
+$ ls -ld Project_Hub/Backend
+drwxr-x--- 2 root root 4096 Dec 18 09:58 Project_Hub/Backend
+
+$ chmod 600 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-rw------- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+600 -rw-------
+
+$ chmod 644 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-rw-r--r-- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+644 -rw-r--r--
+
+$ chmod 400 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-r-------- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+400 -r--------
+
+$ chmod 755 Project_Hub/Backend/api_notes.txt
+
+$ ls -l Project_Hub/Backend/api_notes.txt
+-rwxr-xr-x 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+
+$ stat -c "%a %A" Project_Hub/Backend/api_notes.txt
+755 -rwxr-xr-x
+
+### 3.4
+$ ls -lR Project_Hub | grep -v '^total'
+Project_Hub:
+drwxr-x--- 2 root root 4096 Dec 18 09:58 Backend
+drwxr-xr-x 2 root root 4096 Dec 18 09:58 Design
+drwxr-xr-x 2 root root 4096 Dec 18 09:58 Docs
+drwxr-xr-x 2 root root 4096 Dec 18 09:58 Testing
+
+Project_Hub/Backend:
+-rwxr-xr-x 1 root root 161 Dec 18 09:58 api_notes.txt
+
+Project_Hub/Design:
+-rw-r--r-- 1 root root 65 Dec 18 09:58 wireframes.txt
+
+Project_Hub/Docs:
+-rw-r--r-- 1 root root  0 Dec 18 09:58 empty_notes.txt
+-rw-r--r-- 1 root root 50 Dec 18 09:58 project_readme.txt
+
+Project_Hub/Testing:
+-rw-r--r-- 1 root root 79 Dec 18 09:58 test_cases.txt
+-rw-r--r-- 1 root root 79 Dec 18 09:58 test_cases.txt.bak
+-rw-r--r-- 1 root root 65 Dec 18 09:58 wireframes.txt
+
+$ find Project_Hub -type f -exec stat -c '%U:%G %n' {} +
+root:root Project_Hub/Testing/test_cases.txt
+root:root Project_Hub/Testing/test_cases.txt.bak
+root:root Project_Hub/Testing/wireframes.txt
+root:root Project_Hub/Docs/project_readme.txt
+root:root Project_Hub/Docs/empty_notes.txt
+root:root Project_Hub/Backend/api_notes.txt
+root:root Project_Hub/Design/wireframes.txt
+
+### 3.5
+$ chgrp DevTeam Project_Hub/Docs/project_readme.txt
+
+$ ls -l Project_Hub/Docs/project_readme.txt
+-rw-r--r-- 1 root DevTeam 50 Dec 18 09:58 Project_Hub/Docs/project_readme.txt
+
+$ stat -c "%n owner=%U group=%G" Project_Hub/Docs/project_readme.txt
+Project_Hub/Docs/project_readme.txt owner=root group=DevTeam
+

@@ -1,0 +1,19 @@
+$ dd if=/dev/zero of=disk.img bs=1M count=50 status=none && ls -lh disk.img
+-rw-r--r-- 1 root root 50M Dec 18 09:58 disk.img
+
+$ mkfs.ext4 -q -F -L LABDISK disk.img
+
+$ blkid disk.img
+disk.img: LABEL="LABDISK" UUID="384c1423-5b6a-40f3-bc0a-b1966167654f" BLOCK_SIZE="4096" TYPE="ext4"
+
+$ file -s disk.img
+disk.img: Linux rev 1.0 ext4 filesystem data, UUID=384c1423-5b6a-40f3-bc0a-b1966167654f, volume name "LABDISK" (extents) (64bit) (large files) (huge files)
+
+$ dumpe2fs -h disk.img 2>/dev/null | grep -E 'Filesystem (UUID|volume name|features)'
+Filesystem volume name:   LABDISK
+Filesystem UUID:          384c1423-5b6a-40f3-bc0a-b1966167654f
+Filesystem features:      has_journal ext_attr resize_inode dir_index filetype extent 64bit flex_bg sparse_super large_file huge_file dir_nlink extra_isize metadata_csum
+
+$ losetup -f --show disk.img
+/dev/loop0
+

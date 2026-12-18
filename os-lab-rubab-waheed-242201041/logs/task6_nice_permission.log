@@ -1,0 +1,10 @@
+$ su -s /bin/bash nobody -c 'nice -n 5 sleep 20 & P=$!; sleep 0.5; ps -o pid,ni,cmd -p $P; echo "--- try to LOWER nice 5 -> 0:"; renice -n 0 -p $P; echo "--- try to RAISE nice 5 -> 12:"; renice -n 12 -p $P; ps -o pid,ni,cmd -p $P; kill $P' 2>&1
+  PID  NI CMD
+  783   5 sleep 20
+--- try to LOWER nice 5 -> 0:
+renice: failed to set priority for 783 (process ID): Permission denied
+--- try to RAISE nice 5 -> 12:
+783 (process ID) old priority 5, new priority 12
+  PID  NI CMD
+  783  12 sleep 20
+

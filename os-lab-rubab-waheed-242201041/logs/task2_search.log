@@ -1,0 +1,88 @@
+### 2.1
+$ grep -rn -i 'api' Project_Hub --include='*.txt'
+Project_Hub/Backend/api_notes.txt:1:GET /api/users returns list of users
+Project_Hub/Backend/api_notes.txt:2:POST /api/login authenticates a user via api token
+Project_Hub/Backend/api_notes.txt:3:DELETE /api/users/{id} removes a user
+Project_Hub/Backend/api_notes.txt:4:PUT /api/users/{id} updates a user
+
+$ grep -r -H -i 'test' Project_Hub --include='*.txt'
+Project_Hub/Testing/test_cases.txt:test case 1: valid login
+Project_Hub/Testing/test_cases.txt:test case 2: invalid password
+Project_Hub/Testing/test_cases.txt:test case 3: empty form
+
+### 2.2
+$ head -n 4 Project_Hub/Backend/api_notes.txt
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+$ tail -n 2 Project_Hub/Backend/api_notes.txt
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+### 2.3
+$ find Project_Hub -type f -empty
+
+$ touch Project_Hub/Docs/empty_notes.txt
+
+$ find Project_Hub -type f -empty
+Project_Hub/Docs/empty_notes.txt
+
+$ find Project_Hub -type f -exec ls -lS {} + | head -n 3
+-rw-r--r-- 1 root root 161 Dec 18 09:58 Project_Hub/Backend/api_notes.txt
+-rw-r--r-- 1 root root  79 Dec 18 09:58 Project_Hub/Testing/test_cases.txt
+-rw-r--r-- 1 root root  79 Dec 18 09:58 Project_Hub/Testing/test_cases.txt.bak
+
+$ find Project_Hub -type f -printf '%s %p\n' | sort -rn | head -n 1
+161 Project_Hub/Backend/api_notes.txt
+
+$ cat $(find Project_Hub -type f -printf '%s %p\n' | sort -rn | head -n 1 | cut -d' ' -f2)
+GET /api/users returns list of users
+POST /api/login authenticates a user via api token
+DELETE /api/users/{id} removes a user
+PUT /api/users/{id} updates a user
+
+### 2.4
+$ echo tree not installed, trying apt
+tree not installed, trying apt
+
+$ tree Project_Hub 2>&1 || true
+/tmp/lab/helper.sh: line 1: tree: command not found
+
+$ ls -R Project_Hub
+Project_Hub:
+Backend
+Design
+Docs
+Testing
+
+Project_Hub/Backend:
+api_notes.txt
+
+Project_Hub/Design:
+wireframes.txt
+
+Project_Hub/Docs:
+empty_notes.txt
+project_readme.txt
+
+Project_Hub/Testing:
+test_cases.txt
+test_cases.txt.bak
+wireframes.txt
+
+$ find Project_Hub | sort
+Project_Hub
+Project_Hub/Backend
+Project_Hub/Backend/api_notes.txt
+Project_Hub/Design
+Project_Hub/Design/wireframes.txt
+Project_Hub/Docs
+Project_Hub/Docs/empty_notes.txt
+Project_Hub/Docs/project_readme.txt
+Project_Hub/Testing
+Project_Hub/Testing/test_cases.txt
+Project_Hub/Testing/test_cases.txt.bak
+Project_Hub/Testing/wireframes.txt
+
